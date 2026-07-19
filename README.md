@@ -26,10 +26,29 @@ captured as a covariate.
   effect (+4 percentage points) baked in, then runs three analyses on it:
   a naive two-sample t-test, a covariate-adjusted regression (CUPED-style),
   and a minimum-detectable-effect / power check.
+- **`generate_orders.py` + `sql/`** — a lower layer: instead of one pre/post
+  OTD rate per line, generates individual order-level records (~50K orders,
+  20 lines, 28 pre-period days + 56 post-period days) into a SQLite database
+  (`data/experiment.db`), with the true per-line OTD probability manifesting
+  through binomial sampling — the way real operational data would arrive.
+  `sql/queries.sql` rolls this back up to line-level pre/post rates.
+- **`run_from_sql.py`** — reads that SQL rollup and feeds it into the same
+  `stats_lib` functions as `experiment_analysis.py`. Same design, same
+  conclusion, sourced from a SQL aggregation of raw records instead of a
+  hand-built dict — this is the piece that maps onto a real pipeline:
+  raw data → SQL → Python stats → BI visualization.
+- **`export_for_powerbi.py` + `dashboard/`** — exports the daily and
+  line-level rollups as CSVs for Power BI, plus `dashboard/POWERBI_SPEC.md`,
+  a full build spec (data model, DAX measures, pages) for a dashboard on top
+  of this data — the closer analogue to the actual on-the-job tool.
 
 ## Run it
 ```
-python3 experiment_analysis.py
+python3 experiment_analysis.py   # pure-Python simulation + analysis
+
+python3 generate_orders.py       # builds data/experiment.db from scratch
+python3 run_from_sql.py          # same analysis, sourced from SQL
+python3 export_for_powerbi.py    # writes dashboard/*.csv for Power BI import
 ```
 
 ## What the output actually shows (from a real run, seed=42)
