@@ -41,6 +41,20 @@ captured as a covariate.
   line-level rollups as CSVs for Power BI, plus `dashboard/POWERBI_SPEC.md`,
   a full build spec (data model, DAX measures, pages) for a dashboard on top
   of this data — the closer analogue to the actual on-the-job tool.
+- **`dashboard/ab_experiment_dashboard.pbix`** (not in git — Power BI files
+  are binary and don't diff meaningfully; regenerate from the CSVs + spec
+  above) — three pages built from the exported CSVs: an Overview page (KPI
+  cards for pre/post OTD and the arm lift, a daily OTD trend line by arm
+  with the rollout date marked, split by an `Arm` slicer), a Line Detail
+  page (per-line pre/post table plus a bar chart showing the effect isn't
+  uniform across lines — one control line, chronically weak both pre and
+  post, is a good example of why the covariate adjustment matters), and a
+  Methodology page documenting the design and explicitly noting that
+  inferential statistics live in the Python layer, not in DAX. The DAX
+  `Arm Lift (pp)` measure (a raw, unweighted group difference) landed at
+  +7.32pp — close to the naive Python t-test's +7.30pp, as expected, and
+  distinct from the covariate-adjusted regression's +8.18pp, which only
+  exists in the Python layer.
 
 ## Run it
 ```
